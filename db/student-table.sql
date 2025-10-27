@@ -1,3 +1,4 @@
+-- Active: 1757905524694@@127.0.0.1@3306
 
 DROP TABLE student;
 CREATE TABLE student(  
