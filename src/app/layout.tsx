@@ -1,5 +1,5 @@
 import { dehydrate } from "@tanstack/react-query";
-import { cookies } from 'next/headers';
+import { cookies } from "next/headers";
 import "reflect-metadata";
 import TanStackQuery from "@/containers/TanStackQuery";
 import queryClient from "@/api/reactQueryClient";
@@ -11,12 +11,10 @@ import Main from "@/components/layout/Main/Main";
 import type { Metadata } from "next";
 
 import "@/styles/globals.scss";
-import {
-  META_DESCRIPTION,
-  META_TITLE,
-} from "@/components/layout/Constants/Meta";
+import { META_DESCRIPTION, META_TITLE } from "@/components/Constants/meta";
 import { getStudentsApi } from "@/api/studentsApi";
-import { verifyAccessToken } from '@/utils/jwt';
+import { verifyAccessToken } from "@/utils/jwt";
+// import UserInterface from '@/types/UserInterface';
 
 export const metadata: Metadata = {
   title: META_TITLE,
@@ -26,12 +24,13 @@ export const metadata: Metadata = {
 const RootLayout = async ({
   children,
 }: Readonly<{ children: React.ReactNode }>): Promise<React.ReactElement> => {
-  // выполняется на сервере - загрузка студентов
   const cookieStore = await cookies();
 
-  const accessToken = cookieStore.get('accessToken')?.value;
+  const accessToken = cookieStore.get("accessToken")?.value;
 
   const userFromServer = verifyAccessToken(accessToken);
+
+  // выполняется на сервере - загрузка студентов
   await queryClient.prefetchQuery({
     queryKey: ["students"],
     queryFn: getStudentsApi,
@@ -50,6 +49,8 @@ const RootLayout = async ({
     <TanStackQuery state={state}>
       <html lang="ru">
         <body>
+          {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
+          {/* @ts-expect-error */}
           <Header userFromServer={userFromServer} />
           <Main>
             <>{children}</>
