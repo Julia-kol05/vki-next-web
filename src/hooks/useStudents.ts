@@ -31,46 +31,58 @@ const useStudents = (): StudentsHookInterface => {
     // оптимистичная мутация (обновляем данные на клиенте до API запроса delete)
     onMutate: async (studentId: number) => {
       await queryClient.cancelQueries({ queryKey: ["students"] });
-      // получаем данные из TanStackQuery
-      const previousStudents = queryClient.getQueryData<StudentInterface[]>([
-        "students",
-      ]);
-      let updatedStudents = [...(previousStudents ?? [])];
 
-      if (!updatedStudents) return;
+      // получаем данные из TanStackQuery
+      const previousStudents =
+        queryClient.getQueryData<StudentInterface[]>(["students"]) || [];
+
+      let updatedStudents = [...previousStudents];
+
+      if (!updatedStudents.length) return;
 
       // помечаем удаляемую запись
       updatedStudents = updatedStudents.map((student: StudentInterface) => ({
         ...student,
         ...(student.id === studentId ? { isDeleted: true } : {}),
       }));
+
       // обновляем данные в TanStackQuery
       queryClient.setQueryData<StudentInterface[]>(
         ["students"],
         updatedStudents
       );
 
+      console.log(
+        "deleteStudentMutate onMutate",
+        previousStudents,
+        updatedStudents
+      );
+      debugger;
+
       return { previousStudents, updatedStudents };
     },
     onError: (err, variables, context) => {
       console.log(">>> deleteStudentMutate  err", err);
+      debugger;
       queryClient.setQueryData<StudentInterface[]>(
         ["students"],
-        context?.previousStudents
+        context?.previousStudents || []
       );
     },
     // обновляем данные в случаи успешного выполнения mutationFn: async (studentId: number) => deleteStudentApi(studentId),
-    onSuccess: async (studentId, variables, { previousStudents }) => {
+    onSuccess: async (deletedStudentId, variables, context) => {
+      console.log("deleteStudentMutate  onSuccess", deletedStudentId);
+      debugger;
       await queryClient.cancelQueries({ queryKey: ["students"] });
       // вариант 1 - запрос всех записей
       // refetch();
 
       // вариант 2 - удаление конкретной записи
-      if (!previousStudents) {
+      if (!context?.previousStudents) {
         return;
       }
-      const updatedStudents = previousStudents.filter(
-        (student: StudentInterface) => student.id !== studentId
+      const updatedStudents = context.previousStudents.filter(
+        (student: StudentInterface) => student.id !== deletedStudentId
       );
       queryClient.setQueryData<StudentInterface[]>(
         ["students"],
@@ -96,7 +108,7 @@ const useStudents = (): StudentsHookInterface => {
       const tempId = Date.now() * -1;
       const optimisticStudent: StudentInterface = {
         id: tempId,
-        isCreating: true,
+        //isCreating: true,
         ...newStudentDto,
       };
 

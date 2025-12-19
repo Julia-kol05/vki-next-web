@@ -1,8 +1,9 @@
-import { addStudentDb, getStudentsDb } from "@/db/studentDb";
+import { studentService } from "@/services/StudentService";
 import CreateStudentDto from "@/dto/CreateStudentDto";
+import { type NextRequest } from 'next/server';
 
 export async function GET(): Promise<Response> {
-  const students = await getStudentsDb();
+  const students = await studentService.getStudents();
 
   return new Response(JSON.stringify(students), {
     headers: {
@@ -11,9 +12,13 @@ export async function GET(): Promise<Response> {
   });
 }
 
-export async function POST(request: Request): Promise<Response> {
+export async function POST(request: NextRequest): Promise<Response> {
   const dto: CreateStudentDto = await request.json();
-  const student = await addStudentDb(dto);
+  const student = await request.json();
+  delete student["id"];
+  const newStudent = await studentService.addStudent(student);
+
+  console.log(newStudent);
 
   return new Response(JSON.stringify(student), {
     headers: {
