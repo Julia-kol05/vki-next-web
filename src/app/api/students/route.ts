@@ -1,8 +1,10 @@
-import { addStudentDb, getStudentsDb } from "@/db/studentDb";
-import CreateStudentDto from "@/dto/CreateStudentDto";
+import { dbInit } from "@/db/AppDataSource";
+import { studentService } from "@/services/StudentService";
+import { type NextRequest } from "next/server";
 
 export async function GET(): Promise<Response> {
-  const students = await getStudentsDb();
+  await dbInit();
+  const students = await studentService.getStudents();
 
   return new Response(JSON.stringify(students), {
     headers: {
@@ -11,11 +13,16 @@ export async function GET(): Promise<Response> {
   });
 }
 
-export async function POST(request: Request): Promise<Response> {
-  const dto: CreateStudentDto = await request.json();
-  const student = await addStudentDb(dto);
+export async function POST(req: NextRequest): Promise<Response> {
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  const student = await req.json();
+  delete student["id"];
+  const newStudent = await studentService.addStudent(student);
 
-  return new Response(JSON.stringify(student), {
+  console.log(newStudent);
+  return new Response(JSON.stringify(newStudent), {
+    status: 201,
     headers: {
       "Content-Type": "application/json",
     },

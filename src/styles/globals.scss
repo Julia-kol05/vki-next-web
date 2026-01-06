@@ -1,58 +1,56 @@
-@use './main';
+@use "./main";
 
-:root {  
+:root {
   --color: #272727;
-  --color2: #FFF;
-  --color3: #F00;
-  --background: #FFF;
-  --background2: #E1E1E1;
-  --background3: #434343;  
+  --color2: #fff;
+  --color3: rgb(95, 143, 205);
+  --background: #fff;
+  --background2: #e1e1e1;
+  --background3: #434343;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --color: #d8d8d8;
     --color2: #000;
-    --color3: #F00;
+    --color3: rgb(72, 166, 213);
     --background: #000;
-    --background2: #1E1E1E;
-    --background3: #BABABA;
+    --background2: #1e1e1e;
+    --background3: #bababa;
   }
 }
 
 @font-face {
-  font-family: 'PTSans';
-  src: local('PTSans'), local('PTSans'),
-  url('/fonts/PTSansRegular.woff') format('woff');
+  font-family: "PTSans";
+  src: local("PTSans"), local("PTSans"),
+    url("/fonts/PTSansRegular.woff") format("woff");
   font-weight: 400;
   font-style: normal;
 }
 
 @font-face {
-  font-family: 'PTSans';
-  src: local('PTSans'), local('PTSans'),
-  url('/fonts/PTSansBold.woff') format('woff');
+  font-family: "PTSans";
+  src: local("PTSans"), local("PTSans"),
+    url("/fonts/PTSansBold.woff") format("woff");
   font-weight: 700;
   font-style: normal;
 }
 
-
 @font-face {
-  font-family: 'AcromW00';
-  src: local('AcromW00'), local('AcromW00'),
-  url('/fonts/258f25658f1456fd0206d4fb09b637fe.woff2') format('woff2');
+  font-family: "AcromW00";
+  src: local("AcromW00"), local("AcromW00"),
+    url("/fonts/258f25658f1456fd0206d4fb09b637fe.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
 }
 
 @font-face {
-  font-family: 'AcromW00';
-  src: local('AcromW00'), local('AcromW00'),
-  url('/fonts/007e3053464a1b5fcb56734c7c18eabe.woff2') format('woff2');
+  font-family: "AcromW00";
+  src: local("AcromW00"), local("AcromW00"),
+    url("/fonts/007e3053464a1b5fcb56734c7c18eabe.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
 }
-
 
 body {
   margin: 0;
@@ -66,10 +64,63 @@ body {
   // }
 }
 
+input,
+select {
+  font-family: PTSans;
+  // color: var(--color);
+  // background-color: var(--background);
+  font-size: 18px;
+}
+
 @mixin commons {
-  font-family: PTSans;  
+  font-family: PTSans;
   color: var(--item-color);
   font-weight: 500;
+}
+//input, select {
+//  font-size: 18px;
+//}
+
+@mixin commons {
+  color: var(--item-color);
+  font-weight: 500;
+}
+
+input,
+select {
+  padding: 10px;
+  border-radius: 10px;
+  border: var(--color) solid 1px;
+
+  @media #{main.$mob} {
+    font-size: main.vwMax(14px);
+    padding: main.vwMax(5px);
+    border-radius: main.vwMax(10px);
+  }
+}
+
+button {
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  background: var(--color);
+  color: var(--color2);
+  font-size: 1rem;
+  font-weight: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+
+  @media #{main.$mob} {
+    font-size: main.vwMax(10px);
+    padding: main.vwMax(5px);
+    border-radius: main.vwMax(10px);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 h1 {
@@ -104,7 +155,6 @@ h3 {
   // }
 }
 
-
 h4 {
   @include commons;
   font-size: 20px;
@@ -116,4 +166,11 @@ h4 {
   // }
 }
 
-
+a {
+  &:link {
+    color: var(--color);
+  }
+  &:visited {
+    color: var(--color);
+  }
+}
